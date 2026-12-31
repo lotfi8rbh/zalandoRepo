@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Price test report: {{ brand }}</title>
+<style>
+  @page { size: A4; margin: 11mm 14mm; }
+  body { font-family: "Helvetica Neue", Arial, "Liberation Sans", sans-serif; font-size: 9.5pt; line-height: 1.38;
+         color: #191919; background: #fff; max-width: 182mm; margin: 0 auto; }
+  .meta { color: #666; font-size: 8.5pt; margin: 0; }
+  h1 { font-size: 17pt; line-height: 1.2; margin: 5pt 0 7pt; }
+  h2 { font-size: 10.5pt; margin: 10pt 0 3pt; }
+  p { margin: 0 0 3pt; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.8pt; font-variant-numeric: tabular-nums; }
+  th { text-align: right; font-weight: normal; color: #666; padding: 2pt 4pt; }
+  td { text-align: right; padding: 2.6pt 4pt; border-top: 0.6pt solid #e3e3e3; }
+  th:first-child, td:first-child { text-align: left; padding-left: 0; }
+  td.strong { font-weight: bold; }
+  .tiles td { width: 50%; text-align: left; border: 0; padding: 0; }
+  .tiles .value { font-size: 21pt; font-weight: bold; line-height: 1.15; }
+  .chart { width: 100%; display: block; }
+  ol { margin: 0; padding-left: 14pt; }
+  .words { margin-top: 9pt; padding-top: 5pt; border-top: 0.6pt solid #bbb; color: #555; font-size: 8pt; }
+</style>
+</head>
+<body>
+  <p class="meta">Price test report for <strong>{{ brand }}</strong>. All data is fictional.</p>
+  <h1>{{ headline }}</h1>
+
+  <table class="tiles"><tr>
+    <td>Units sold because of the new price
+      <div class="value">{{ effects.units.value }}</div>
+      <span class="meta">95% likely range: {{ effects.units.low }} to {{ effects.units.high }}</span></td>
+    <td>Margin because of the new price
+      <div class="value">{{ effects.margin.value }}</div>
+      <span class="meta">95% likely range: {{ effects.margin.low }} to {{ effects.margin.high }}</span></td>
+  </tr></table>
+
+  <h2>How we tested</h2>
+  <p>We split your articles at random. {{ n_test }} articles got the new price, {{ n_control }} similar articles kept the old one.
+     We compared {{ before }} with {{ after }}. Both groups had the same season, so the difference between them shows what the price did.</p>
+
+  <h2>Units sold per week (average week before the change = 100)</h2>
+  <img class="chart" alt="Line chart of weekly units for articles with the new price and with the old price" src="data:image/png;base64,{{ chart }}">
+
+  <table>
+    <tr><th></th><th>New price group: before</th><th>after</th><th>Old price group: before</th><th>after</th><th>Effect of new price</th><th>Likely range</th></tr>
+    {% for r in kpis %}
+    <tr><td>{{ r.label }}</td>{% for c in r.cells %}<td>{{ c }}</td>{% endfor %}<td class="strong">{{ r.effect }}</td><td>{{ r.range }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>Why this happened</h2>
+  <p>{{ why }}</p>
+
+  <h2>What this means for you</h2>
+  <table>
+    <tr><th>Category</th><th>Units</th><th>Margin</th><th>Likely margin range</th><th>A 1% lower price brings</th><th>Our advice</th></tr>
+    {% for r in categories %}
+    <tr><td>{{ r.category }}</td><td>{{ r.units }}</td><td>{{ r.margin }}</td><td>{{ r.range }}</td><td>{{ r.sensitivity }}</td><td class="strong">{{ r.advice }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>Next steps</h2>
+  <ol>{% for s in steps %}<li>{{ s }}</li>{% endfor %}</ol>
+
+  <p class="words"><strong>Words we use.</strong>
+    <strong>Units:</strong> items ordered, before returns.
+    <strong>Revenue:</strong> price of all items that customers kept.
+    <strong>Margin:</strong> revenue minus what those items cost you. Shipping, tax and return handling are not included.
+    <strong>Return rate:</strong> share of ordered items sent back.
+    <strong>Likely range:</strong> results always contain some luck. If we repeated the test many times, about 95% of ranges built this way would contain the true effect. If the range includes or touches 0%, we cannot say whether the price helped or hurt.</p>
+</body>
+</html>
